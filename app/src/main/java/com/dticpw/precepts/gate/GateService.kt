@@ -34,7 +34,6 @@ class GateService : AccessibilityService() {
 
         startActivity(
             Intent(this, GateActivity::class.java)
-                .putExtra(GateActivity.EXTRA_TARGET, GatePolicy.TARGET_PACKAGE)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         )
     }

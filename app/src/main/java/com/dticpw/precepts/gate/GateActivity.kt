@@ -46,13 +46,11 @@ import kotlinx.coroutines.delay
 class GateActivity : ComponentActivity() {
 
     private lateinit var session: GateSession
-    private var target: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         val preview = intent.getBooleanExtra(EXTRA_PREVIEW, false)
-        target = intent.getStringExtra(EXTRA_TARGET)
         session = GateSession(
             store = GateStore(this),
             bank = QuestionBank.load(this),
@@ -78,17 +76,11 @@ class GateActivity : ComponentActivity() {
         visible = false
     }
 
-    /** 放行：回到受控应用。 */
-    private fun pass() {
-        if (!session.preview) {
-            target?.let { pkg ->
-                packageManager.getLaunchIntentForPackage(pkg)?.let {
-                    startActivity(it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-                }
-            }
-        }
-        finish()
-    }
+    /**
+     * 放行：关闭冷静门，露出下面原本的受控应用。
+     * 不主动 startActivity 拉起它——ColorOS 会对跨应用启动弹“关联启动”确认框。
+     */
+    private fun pass() = finish()
 
     /** 不进入：回桌面。预览模式直接关闭。 */
     private fun leave() {
@@ -103,7 +95,6 @@ class GateActivity : ComponentActivity() {
     }
 
     companion object {
-        const val EXTRA_TARGET = "target"
         const val EXTRA_PREVIEW = "preview"
 
         @Volatile

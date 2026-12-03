@@ -18,6 +18,16 @@
 - 无障碍服务只订阅 B 站包名的窗口切换事件，`canRetrieveWindowContent=false`。以后做“控制其他 App”时会新建或扩大服务范围，届时单独评估。
 - 数据：SharedPreferences（规模小、字段少）；等事件种类变多再迁 Room/DataStore。
 
+### 真机验证（2026-12-03，一加 Ace 5 Pro / Android 16 / ColorOS）
+
+已通过：打开 B 站弹出冷静门；答对放行并回到 B 站，放行期内不再拦；1 小时内第 2、3 次升为★★；答错换题、再错锁定 10 分钟；锁定期再开 B 站直接显示倒计时；返回键回桌面；紧急通道 60 秒等待（在预览中验证）。未验证：第 4 次起的 2 道★★★、隔天计数重置、手机重启后服务是否自动恢复。
+
+踩过的坑：
+- **ColorOS「关联启动」**：冷静门里用 `startActivity` 拉起 B 站会弹系统确认框。放行改为只 `finish()`，露出底下原本的 B 站。以后任何“打开其他 App”的功能都会碰到这个框，需要引导用户在 ColorOS 里允许戒律关联启动。
+- **侧载 App 的受限设置**：adb 安装的 App 同样受限，必须在手机上「应用信息 → ⋮ → 允许受限设置」后才能开无障碍。ColorOS 下 `pm grant` 也会被拒（需开发者选项「禁止权限监控」）。
+- **测试时重置状态**：debug 包可用 `adb shell run-as com.dticpw.precepts` 改 `shared_prefs/*.xml`，再 `adb install -r` 让进程重读。不要用 `am force-stop`，它会把无障碍服务从已启用列表里移除。
+- 冷静门窗口上 `uiautomator dump` 会返回 `null root node`，自动化点击只能按截图坐标。
+
 ## 权限分级（规划，按功能逐个开启，不一次性申请）
 
 | 级别 | 能力 | Android 机制 | 授权方式 |
