@@ -1,3 +1,5 @@
 <resources>
     <string name="app_name">戒律</string>
+    <string name="gate_service_label">戒律 · 冷静门</string>
+    <string name="gate_service_description">打开 B 站时先答一道小题再决定。只接收 B 站切到前台的事件，不读取屏幕内容或输入。</string>
 </resources>
